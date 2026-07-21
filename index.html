@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1"
+  />
+
+  <title>GOAT OS</title>
+
+  <style>
+    :root {
+      --bg: #090b0f;
+      --card: #12151b;
+      --card-2: #171b22;
+      --border: #252a34;
+      --text: #f5f7fb;
+      --muted: #9199a8;
+      --green: #4ade80;
+      --blue: #60a5fa;
+      --orange: #fb923c;
+      --red: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-bottom: 95px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .score-number {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-number span {
+      color: var(--muted);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .score-message {
+      margin-top: 8px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .progress-ring {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at center, var(--card) 61%, transparent 62%),
+        conic-gradient(var(--green) 0deg, #242933 0deg);
+      font-weight: 800;
+      font-size: 22px;
+    }
+
+    .mission {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mission:last-child {
+      border-bottom: 0;
+    }
+
+    .mission-check {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #596171;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .mission-check.done {
+      background: var(--green);
+      border-color: var(--green);
+      color: #08110b;
+    }
+
+    .mission-name {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .mission-sub {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mission-points {
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: #0d1015;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--green);
+    }
+
+    .quick-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .quick-button,
+    .primary-button,
+    .reset-button {
+      border: 0;
+      border-radius: 13px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .quick-button {
+      background: #202630;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .primary-button {
+      width: 100%;
+      background: var(--green);
+      color: #07100a;
+    }
+
+    .reset-button {
+      width: 100%;
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #51292d;
+      margin-top: 10px;
+    }
+
+    .status-good {
+      color: var(--green);
+    }
+
+    .status-low {
+      color: var(--orange);
+    }
+
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(12, 14, 19, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      display: flex;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .nav-inner {
+      width: min(100%, 760px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 10px 8px 18px;
+    }
+
+    .nav button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      color: var(--green);
+    }
+
+    .nav-icon {
+      display: block;
+      font-size: 21px;
+      margin-bottom: 3px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 430px) {
+      .app {
+        padding: 15px;
+      }
+
+      .score-number {
+        font-size: 50px;
+      }
+
+      .progress-ring {
+        width: 95px;
+        height: 95px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <h1>GOAT OS</h1>
+        <p>Build real momentum.</p>
+      </div>
+
+      <div class="date" id="todayDate"></div>
+    </header>
+
+    <section id="homePage" class="page active">
+      <div class="card">
+        <div class="score-row">
+          <div>
+            <div class="stat-label">TODAY'S SCORE</div>
+
+            <div class="score-number">
+              <span id="score">0</span><span>/100</span>
+            </div>
+
+            <div class="score-message" id="scoreMessage">
+              Start with the most important mission.
+            </div>
+          </div>
+
+          <div class="progress-ring" id="progressRing">
+            <span id="ringText">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Today's Missions</h2>
+          <span class="stat-label">Exactly 100 points</span>
+        </div>
+
+        <div id="missionList"></div>
+      </div>
+
+      <div class="grid">
+        <div class="stat-card">
+          <div class="stat-label">Calories Today</div>
+          <div class="stat-value" id="homeCalories">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Protein Today</div>
+          <div class="stat-value">
+            <span id="homeProtein">0</span>g
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Energy</div>
+          <div class="stat-value">
+            <span id="homeEnergy">0</span>/10
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Weight</div>
+          <div class="stat-value">
+            <span id="homeWeight">150</span> lb
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bodyPage" class="page">
+      <div class="card">
+        <div class="section-title">
+          <h2>Body Fuel</h2>
+          <span class="stat-label">Today's health basics</span>
+        </div>
+
+        <div class="field">
+          <label for="calories">Calories eaten</label>
+          <input id="calories" type="number" min="0" placeholder="Example: 1200" />
+        </div>
+
+        <div class="field">
+          <label for="protein">Protein grams</label>
+          <input id="protein" type="number" min="0" placeholder="Example: 80" />
+        </div>
+
+        <div class="field">
+          <label for="water">Water bottles</label>
+          <input id="water" type="number" min="0" placeholder="Example: 4" />
+        </div>
+
+        <div class="field">
+          <label for="sleep">Sleep hours</label>
+          <input id="sleep" type="number" min="0" step="0.5" placeholder="Example: 8" />
+        </div>
+
+        <div class="field">
+          <label for="energy">Energy level</label>
+          <select id="energy">
+            <option value="0">Choose 1–10</option>
+            <option value="1">1 — Exhausted</option>
+            <option value="2">2</option>
+            <option value="3">3 — Very low</option>
+            <option value="4">4</option>
+            <option value="5">5 — Average</option>
+            <option value="6">6</option>
+            <option value="7">7 — Good</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10 — Excellent</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="weight">Current weight</label>
+          <input id="weight" type="number" min="0" step="0.1" placeholder="Example: 150" />
+        </div>
+
+        <button class="primary-button" id="saveBodyButton">
+          Save Today's Body Data
+        </button>
+
+        <div class="quick-buttons">
+          <button class="quick-button" data-calories="250">+250 calories</button>
+          <button class="quick-button" data-calories="500">+500 calories</button>
+          <button class="quick-button" data-protein="25">+25g protein</button>
+          <button class="quick-button" data-water="1">+1 water</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Today's Status</h3>
+        <p id="calorieStatus" class="note">Enter your calories to see your status.</p>
+        <p id="proteinStatus" class="note">Enter your protein to see your status.</p>
+        <p id="energyStatus" class="note">Track energy so we can notice patterns.</p>
+      </div>
+    </section>
+
+    <section id="moneyPage" class="page">
+      <div class="card">
+        <h2>Money</h2>
+
+        <div class="field">
+          <label for="uberEarnings">Uber earnings today</label>
+          <input id="uberEarnings" type="number" min="0" step="0.01" />
+        </div>
+
+        <div class="field">
+          <label for="gasSpent">Gas spent today</label>
+          <input id="gasSpent" type="number" min="0" step="0.01" />
+        </div>
+
+        <div class="field">
+          <label for="discoverBalance">Discover balance</label>
+          <input id="discoverBalance" type="number" min="0" step="0.01" />
+        </div>
+
+        <button class="primary-button" id="saveMoneyButton">
+          Save Money Data
+        </button>
+      </div>
+
+      <div class="grid">
+        <div class="stat-card">
+          <div class="stat-label">Net After Gas</div>
+          <div class="stat-value">$<span id="netAfterGas">0.00</span></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">30% Protected</div>
+          <div class="stat-value">$<span id="protectedMoney">0.00</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="schoolPage" class="page">
+      <div class="card">
+        <h2>School</h2>
+        <p class="note">
+          This page will hold assignments, quizzes and upcoming deadlines.
+        </p>
+
+        <div class="field">
+          <label for="schoolTask">Next school responsibility</label>
+          <input
+            id="schoolTask"
+            type="text"
+            placeholder="Example: Finish Supply Chain quiz"
+          />
+        </div>
+
+        <button class="primary-button" id="saveSchoolButton">
+          Save School Task
+        </button>
+      </div>
+    </section>
+
+    <section id="lifePage" class="page">
+      <div class="card">
+        <h2>Life</h2>
+
+        <div class="field">
+          <label for="lifeTask">Main life responsibility</label>
+          <input
+            id="lifeTask"
+            type="text"
+            placeholder="Example: Laundry and clean kitchen"
+          />
+        </div>
+
+        <button class="primary-button" id="saveLifeButton">
+          Save Life Task
+        </button>
+
+        <button class="reset-button" id="resetTodayButton">
+          Reset Today's Checkmarks
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-button active" data-page="homePage">
+        <span class="nav-icon">⌂</span>
+        Home
+      </button>
+
+      <button class="nav-button" data-page="moneyPage">
+        <span class="nav-icon">$</span>
+        Money
+      </button>
+
+      <button class="nav-button" data-page="schoolPage">
+        <span class="nav-icon">▤</span>
+        School
+      </button>
+
+      <button class="nav-button" data-page="bodyPage">
+        <span class="nav-icon">♥</span>
+        Body
+      </button>
+
+      <button class="nav-button" data-page="lifePage">
+        <span class="nav-icon">✓</span>
+        Life
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const storageKey = "goatOSDataV2";
+
+    const defaultData = {
+      missions: [
+        {
+          name: "Earn $180 with Uber Eats",
+          subtitle: "Make progress toward today's money goal",
+          points: 35,
+          done: false
+        },
+        {
+          name: "Finish important school work",
+          subtitle: "Complete the highest-priority Canvas task",
+          points: 25,
+          done: false
+        },
+        {
+          name: "Eat at least 2,200 calories",
+          subtitle: "Fuel your body and improve energy",
+          points: 20,
+          done: false
+        },
+        {
+          name: "Move or stretch for 10 minutes",
+          subtitle: "Reduce stiffness from sitting and driving",
+          points: 10,
+          done: false
+        },
+        {
+          name: "Complete one important life task",
+          subtitle: "Apartment, errands or organization",
+          points: 10,
+          done: false
+        }
+      ],
+      body: {
+        calories: 0,
+        protein: 0,
+        water: 0,
+        sleep: 0,
+        energy: 0,
+        weight: 150
+      },
+      money: {
+        earnings: 0,
+        gas: 0,
+        discover: 115
+      },
+      schoolTask: "",
+      lifeTask: ""
+    };
+
+    let data = loadData();
+
+    function loadData() {
+      const saved = localStorage.getItem(storageKey);
+
+      if (!saved) {
+        return structuredClone(defaultData);
+      }
+
+      try {
+        return {
+          ...structuredClone(defaultData),
+          ...JSON.parse(saved)
+        };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function renderDate() {
+      const date = new Date();
+
+      document.getElementById("todayDate").innerHTML =
+        date.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "short",
+          day: "numeric"
+        });
+    }
+
+    function renderMissions() {
+      const missionList = document.getElementById("missionList");
+
+      missionList.innerHTML = "";
+
+      data.missions.forEach((mission, index) => {
+        const row = document.createElement("div");
+        row.className = "mission";
+
+        const button = document.createElement("button");
+        button.className =
+          "mission-check" + (mission.done ? " done" : "");
+        button.textContent = mission.done ? "✓" : "";
+
+        button.addEventListener("click", () => {
+          data.missions[index].done = !data.missions[index].done;
+          saveData();
+          renderAll();
+        });
+
+        const text = document.createElement("div");
+        text.innerHTML = `
+          <div class="mission-name">${mission.name}</div>
+          <div class="mission-sub">${mission.subtitle}</div>
+        `;
+
+        const points = document.createElement("div");
+        points.className = "mission-points";
+        points.textContent = `${mission.points}`;
+
+        row.append(button, text, points);
+        missionList.appendChild(row);
+      });
+    }
+
+    function renderScore() {
+      const total = data.missions
+        .filter(mission => mission.done)
+        .reduce((sum, mission) => sum + mission.points, 0);
+
+      document.getElementById("score").textContent = total;
+      document.getElementById("ringText").textContent = `${total}%`;
+
+      document.getElementById("progressRing").style.background = `
+        radial-gradient(circle at center, var(--card) 61%, transparent 62%),
+        conic-gradient(var(--green) ${total * 3.6}deg, #242933 0deg)
+      `;
+
+      let message = "Start with the most important mission.";
+
+      if (total >= 100) {
+        message = "You handled what mattered today.";
+      } else if (total >= 75) {
+        message = "Strong day. Finish the last important task.";
+      } else if (total >= 50) {
+        message = "Good progress. Keep moving.";
+      } else if (total > 0) {
+        message = "Momentum started. Do the next mission.";
+      }
+
+      document.getElementById("scoreMessage").textContent = message;
+    }
+
+    function renderBody() {
+      const body = data.body;
+
+      document.getElementById("calories").value = body.calories || "";
+      document.getElementById("protein").value = body.protein || "";
+      document.getElementById("water").value = body.water || "";
+      document.getElementById("sleep").value = body.sleep || "";
+      document.getElementById("energy").value = body.energy || 0;
+      document.getElementById("weight").value = body.weight || "";
+
+      document.getElementById("homeCalories").textContent = body.calories;
+      document.getElementById("homeProtein").textContent = body.protein;
+      document.getElementById("homeEnergy").textContent = body.energy;
+      document.getElementById("homeWeight").textContent = body.weight;
+
+      const calorieStatus = document.getElementById("calorieStatus");
+      const proteinStatus = document.getElementById("proteinStatus");
+      const energyStatus = document.getElementById("energyStatus");
+
+      if (body.calories >= 2200) {
+        calorieStatus.textContent =
+          "Calories: You reached the 2,200 calorie minimum.";
+        calorieStatus.className = "note status-good";
+      } else {
+        calorieStatus.textContent =
+          `Calories: You are ${2200 - body.calories} calories short of 2,200.`;
+        calorieStatus.className = "note status-low";
+      }
+
+      if (body.protein >= 120) {
+        proteinStatus.textContent =
+          "Protein: You reached the 120g target.";
+        proteinStatus.className = "note status-good";
+      } else {
+        proteinStatus.textContent =
+          `Protein: You are ${120 - body.protein}g short of 120g.`;
+        proteinStatus.className = "note status-low";
+      }
+
+      if (body.energy > 0) {
+        energyStatus.textContent =
+          `Energy: Today is ${body.energy}/10. Keep tracking this daily.`;
+      }
+    }
+
+    function renderMoney() {
+      const money = data.money;
+
+      document.getElementById("uberEarnings").value = money.earnings || "";
+      document.getElementById("gasSpent").value = money.gas || "";
+      document.getElementById("discoverBalance").value =
+        money.discover ?? "";
+
+      const net = Math.max(0, money.earnings - money.gas);
+      const protectedAmount = money.earnings * 0.3;
+
+      document.getElementById("netAfterGas").textContent = net.toFixed(2);
+      document.getElementById("protectedMoney").textContent =
+        protectedAmount.toFixed(2);
+    }
+
+    function renderTextFields() {
+      document.getElementById("schoolTask").value =
+        data.schoolTask || "";
+
+      document.getElementById("lifeTask").value =
+        data.lifeTask || "";
+    }
+
+    function renderAll() {
+      renderDate();
+      renderMissions();
+      renderScore();
+      renderBody();
+      renderMoney();
+      renderTextFields();
+    }
+
+    document
+      .getElementById("saveBodyButton")
+      .addEventListener("click", () => {
+        data.body.calories =
+          Number(document.getElementById("calories").value) || 0;
+
+        data.body.protein =
+          Number(document.getElementById("protein").value) || 0;
+
+        data.body.water =
+          Number(document.getElementById("water").value) || 0;
+
+        data.body.sleep =
+          Number(document.getElementById("sleep").value) || 0;
+
+        data.body.energy =
+          Number(document.getElementById("energy").value) || 0;
+
+        data.body.weight =
+          Number(document.getElementById("weight").value) || 150;
+
+        saveData();
+        renderAll();
+      });
+
+    document.querySelectorAll("[data-calories]").forEach(button => {
+      button.addEventListener("click", () => {
+        data.body.calories += Number(button.dataset.calories);
+        saveData();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("[data-protein]").forEach(button => {
+      button.addEventListener("click", () => {
+        data.body.protein += Number(button.dataset.protein);
+        saveData();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("[data-water]").forEach(button => {
+      button.addEventListener("click", () => {
+        data.body.water += Number(button.dataset.water);
+        saveData();
+        renderAll();
+      });
+    });
+
+    document
+      .getElementById("saveMoneyButton")
+      .addEventListener("click", () => {
+        data.money.earnings =
+          Number(document.getElementById("uberEarnings").value) || 0;
+
+        data.money.gas =
+          Number(document.getElementById("gasSpent").value) || 0;
+
+        data.money.discover =
+          Number(document.getElementById("discoverBalance").value) || 0;
+
+        saveData();
+        renderAll();
+      });
+
+    document
+      .getElementById("saveSchoolButton")
+      .addEventListener("click", () => {
+        data.schoolTask =
+          document.getElementById("schoolTask").value.trim();
+
+        saveData();
+      });
+
+    document
+      .getElementById("saveLifeButton")
+      .addEventListener("click", () => {
+        data.lifeTask =
+          document.getElementById("lifeTask").value.trim();
+
+        saveData();
+      });
+
+    document
+      .getElementById("resetTodayButton")
+      .addEventListener("click", () => {
+        data.missions.forEach(mission => {
+          mission.done = false;
+        });
+
+        data.body.calories = 0;
+        data.body.protein = 0;
+        data.body.water = 0;
+        data.body.energy = 0;
+
+        saveData();
+        renderAll();
+      });
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-button").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        document.querySelectorAll(".page").forEach(page => {
+          page.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        document
+          .getElementById(button.dataset.page)
+          .classList.add("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
